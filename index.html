@@ -120,6 +120,10 @@
             <!-- View: Search -->
             <div id="view-search" class="view active">
                 <div class="search-section">
+                    <div class="diacritic-bar">
+                        <span class="diacritic-label" data-i18n="diacriticLabel">Quick Bribri chars:</span>
+                        <div id="diacritic-picker" class="diacritic-picker"></div>
+                    </div>
                     <div class="input-group">
                         <input type="text" id="search-input"
                             placeholder="Search in English, Spanish, Hebrew or Bribri..." data-i18n-placeholder="searchPlaceholder" autocomplete="off">
@@ -132,6 +136,7 @@
                         Fuzzy Search works across English, Español, עברית, and Bribri.
                     </div>
                 </div>
+                <div id="word-of-the-day" class="wotd-container hidden"></div>
                 <div id="results-container" class="results-container">
                     <div class="placeholder">
                         <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
@@ -174,32 +179,84 @@
                 <div id="index-word-result" class="results-container mt-2"></div>
             </div>
 
-            <!-- View: Pronunciation Guide -->
+            <!-- View: Pronunciation & Grammar Guide -->
             <div id="view-guide" class="view hidden">
                 <h2 class="view-title" data-i18n="guideTitle">Pronunciation Guide</h2>
                 <div class="guide-content">
                     <p data-i18n="guideIntro">The Bribri language uses a Latin alphabet with special diacritics to indicate tones and unique
                         sounds.</p>
 
+                    <h3 data-i18n="guideOralTitle">7 Oral Vowels (Note e/ë &amp; o/ö)</h3>
+                    <div id="oral-vowels-grid" class="vowel-grid"></div>
+
+                    <h3 data-i18n="guideNasalTitle">5 Nasal Vowels (~ or ̱)</h3>
+                    <div id="nasal-vowels-grid" class="vowel-grid"></div>
+
                     <h3 data-i18n="guideVowelsTitle">Vowels and Tones</h3>
                     <ul>
-                        <li data-i18n="guideHighTone"><strong>High Tone (´):</strong> E.g., <code>í</code>. Pronounced with a higher pitch.</li>
-                        <li data-i18n="guideLowTone"><strong>Low/Falling Tone (`):</strong> E.g., <code>à</code>. Pronounced with a lower or
-                            falling pitch.</li>
-                        <li data-i18n="guideNasal"><strong>Nasal Vowels (~):</strong> E.g., <code>ã</code>. Pronounced through the nose.</li>
+                        <li data-i18n="guideHighTone">High Tone (´): E.g., í. Pronounced with a higher pitch.</li>
+                        <li data-i18n="guideLowTone">Low/Falling Tone (`): E.g., à. Pronounced with a lower or falling pitch.</li>
+                        <li data-i18n="guideNasal">Nasal Vowels (~): E.g., ã. Pronounced through the nose.</li>
                     </ul>
+
+                    <h3 data-i18n="guideMinimalTitle">Tone Minimal Pairs</h3>
+                    <div id="minimal-pairs-list" class="minimal-pairs-list"></div>
 
                     <h3 data-i18n="guideConsonantsTitle">Consonants</h3>
                     <ul>
-                        <li data-i18n="guideGlottal"><strong>Glottal Stop ('):</strong> E.g., <code>Bua'</code>. A brief pause or catch in the
-                            throat, similar to the middle of "uh-oh".</li>
-                        <li data-i18n="guideBlends"><strong>Sh / Ts:</strong> Common blends that are pronounced sharply.</li>
+                        <li data-i18n="guideGlottal">Glottal Stop ('): E.g., Bua'. A brief pause or catch in the throat, similar to the middle of "uh-oh".</li>
+                        <li data-i18n="guideBlends">Sh / Ts: Common blends that are pronounced sharply.</li>
                     </ul>
 
                     <div class="tip-box" data-i18n="guideTip">
-                        <strong>Tip:</strong> Many words change their meaning based solely on their tone!
+                        Tip: Many words change their meaning based solely on their tone!
+                    </div>
+
+                    <hr class="guide-divider">
+
+                    <h3 data-i18n="classifiersTitle">Interactive Numeral Classifiers</h3>
+                    <p data-i18n="classifiersIntro">In Bribri, numbers change shape based on the physical class or animacy of the counted noun:</p>
+                    <div id="classifier-lab" class="classifier-lab">
+                        <div class="classifier-controls">
+                            <div class="classifier-group">
+                                <label for="classifier-class" data-i18n="classifierClassLabel">Object Class:</label>
+                                <select id="classifier-class"></select>
+                            </div>
+                            <div class="classifier-group">
+                                <label for="classifier-num" data-i18n="classifierNumLabel">Quantity (1–5):</label>
+                                <input type="range" id="classifier-num" min="1" max="5" value="2">
+                                <span id="classifier-num-badge" class="classifier-num-badge">2</span>
+                            </div>
+                        </div>
+                        <div id="classifier-output" class="classifier-output"></div>
+                    </div>
+
+                    <h3 data-i18n="ergativeTitle">Ergative-Absolutive Alignment (tö)</h3>
+                    <p data-i18n="ergativeBody">Bribri uses the postposition "tö" to mark the agent (doer) of a transitive verb, while the subject of an intransitive verb and the object of a transitive verb remain unmarked (absolutive).</p>
+                    <div class="tip-box" data-i18n="ergativeExample">
+                        Example: "Awá tö wë́m suë̀" — The healer (ergative, tö) saw the man (absolutive).
+                    </div>
+
+                    <h3 data-i18n="dialectsTitle">4 Main Dialects of Bribri</h3>
+                    <div id="dialects-grid" class="dialect-grid"></div>
+                </div>
+            </div>
+
+            <!-- View: Offline Flashcards Practice -->
+            <div id="view-practice" class="view hidden">
+                <h2 class="view-title" data-i18n="practiceTitle">Offline Flashcards</h2>
+                <div class="practice-controls">
+                    <label for="practice-category" data-i18n="practiceCategoryLabel">Topic:</label>
+                    <select id="practice-category"></select>
+                    <button type="button" id="practice-reset-btn" class="practice-reset-btn" data-i18n="practiceReset">Reset Progress</button>
+                </div>
+                <div class="practice-progress-wrap">
+                    <div id="practice-progress-text" class="practice-progress-text"></div>
+                    <div class="practice-progress-bar">
+                        <div id="practice-progress-fill" class="practice-progress-fill"></div>
                     </div>
                 </div>
+                <div id="flashcard-stage" class="flashcard-stage"></div>
             </div>
 
             <!-- View: Suggest a Word -->
@@ -240,8 +297,9 @@
         <nav class="tabs bottom-nav">
             <button class="tab-btn active" data-target="view-search" data-i18n="navSearch">Search</button>
             <button class="tab-btn" data-target="view-categories" data-i18n="navCategories">Categories</button>
-            <button class="tab-btn" data-target="view-index" data-i18n="navIndex">A-Z Index</button>
+            <button class="tab-btn" data-target="view-index" data-i18n="navIndex">A-Z</button>
             <button class="tab-btn" data-target="view-guide" data-i18n="navGuide">Guide</button>
+            <button class="tab-btn" data-target="view-practice" data-i18n="navPractice">Practice</button>
             <button class="tab-btn" data-target="view-suggest" data-i18n="navSuggest">Suggest</button>
         </nav>
     </div>

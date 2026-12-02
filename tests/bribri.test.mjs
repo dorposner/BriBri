@@ -11,8 +11,16 @@ import {
   searchDictionary,
   escapeHtml,
   formatSource,
-  getCleanFirstLetter
+  getCleanFirstLetter,
+  getWordOfTheDay
 } from '../search-utils.js';
+import {
+  DIACRITIC_CHARS,
+  ORAL_VOWELS,
+  NASAL_VOWELS,
+  CLASSIFIER_DATA,
+  DIALECTS
+} from '../learn-data.js';
 import { SUPPORTED_LANGS, TRANSLATIONS, t } from '../i18n.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -113,6 +121,7 @@ test('sw.js caches all required local PWA assets', () => {
     './style.css',
     './app.js',
     './i18n.js',
+    './learn-data.js',
     './search-utils.js',
     './dictionary.json',
     './manifest.json',
@@ -121,5 +130,24 @@ test('sw.js caches all required local PWA assets', () => {
   ];
   for (const asset of requiredAssets) {
     assert.ok(swContent.includes(asset), `sw.js missing asset: ${asset}`);
+  }
+});
+
+test('getWordOfTheDay is deterministic per calendar date', () => {
+  const d1 = new Date('2026-12-02T09:00:00');
+  const d2 = new Date('2026-12-02T18:00:00');
+  const w1 = getWordOfTheDay(dictionary, d1);
+  const w2 = getWordOfTheDay(dictionary, d2);
+  assert.ok(w1 && w1.bribri);
+  assert.equal(w1.id, w2.id);
+});
+
+test('learn-data.js contains 7 oral vowels, 5 nasal vowels, 4 classifiers, and 4 dialects', () => {
+  assert.equal(ORAL_VOWELS.length, 7);
+  assert.equal(NASAL_VOWELS.length, 5);
+  assert.equal(DIACRITIC_CHARS.length, 8);
+  assert.equal(DIALECTS.length, 4);
+  for (const cls of Object.values(CLASSIFIER_DATA)) {
+    assert.equal(cls.forms.length, 5);
   }
 });

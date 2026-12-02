@@ -79,3 +79,22 @@ export function getCleanFirstLetter(str) {
   const first = cleanStr.charAt(0).toUpperCase();
   return first || '#';
 }
+
+export function getWordOfTheDay(dictionary, date = new Date()) {
+  if (!Array.isArray(dictionary) || dictionary.length === 0) return null;
+  const eligible = dictionary.filter(
+    e =>
+      e &&
+      e.bribri &&
+      Array.isArray(e.english) && e.english.length > 0 &&
+      Array.isArray(e.spanish) && e.spanish.length > 0 &&
+      Array.isArray(e.hebrew) && e.hebrew.length > 0
+  );
+  const pool = eligible.length > 0 ? eligible : dictionary;
+  const dateKey = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+  let hash = 0;
+  for (let i = 0; i < dateKey.length; i++) {
+    hash = (hash * 31 + dateKey.charCodeAt(i)) >>> 0;
+  }
+  return pool[hash % pool.length];
+}

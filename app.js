@@ -7,8 +7,17 @@ import {
     normalizeForSearch,
     escapeHtml,
     formatSource,
-    getCleanFirstLetter
+    getCleanFirstLetter,
+    getWordOfTheDay
 } from "./search-utils.js";
+import {
+    DIACRITIC_CHARS,
+    ORAL_VOWELS,
+    NASAL_VOWELS,
+    MINIMAL_PAIRS,
+    CLASSIFIER_DATA,
+    DIALECTS
+} from "./learn-data.js";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
@@ -59,6 +68,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const indexResultsContainer = document.getElementById('index-results');
     const indexWordResult = document.getElementById('index-word-result');
 
+    const diacriticPicker = document.getElementById('diacritic-picker');
+    const wotdContainer = document.getElementById('word-of-the-day');
+    const oralVowelsGrid = document.getElementById('oral-vowels-grid');
+    const nasalVowelsGrid = document.getElementById('nasal-vowels-grid');
+    const minimalPairsList = document.getElementById('minimal-pairs-list');
+    const classifierClassSelect = document.getElementById('classifier-class');
+    const classifierNumInput = document.getElementById('classifier-num');
+    const classifierNumBadge = document.getElementById('classifier-num-badge');
+    const classifierOutput = document.getElementById('classifier-output');
+    const dialectsGrid = document.getElementById('dialects-grid');
+
+    const practiceCategorySelect = document.getElementById('practice-category');
+    const practiceResetBtn = document.getElementById('practice-reset-btn');
+    const practiceProgressText = document.getElementById('practice-progress-text');
+    const practiceProgressFill = document.getElementById('practice-progress-fill');
+    const flashcardStage = document.getElementById('flashcard-stage');
+
     const langBtns = document.querySelectorAll('.lang-btn');
 
     let currentLang = getSavedLang();
@@ -91,6 +117,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const key = el.getAttribute('data-i18n-placeholder');
             el.setAttribute('placeholder', t(currentLang, key));
         });
+
+        renderGuideLab();
+        if (dictionary.length > 0) {
+            renderWordOfTheDay();
+            renderFlashcard();
+        }
     }
 
     langBtns.forEach(btn => {
@@ -111,6 +143,8 @@ document.addEventListener('DOMContentLoaded', () => {
             dictionary = data;
             fuse = createBribriFuse(Fuse, dictionary);
             initCategories();
+            renderWordOfTheDay();
+            initPractice();
         })
         .catch(err => {
             console.error('Error loading dictionary:', err);
@@ -140,6 +174,265 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+
+    // --- DIACRITIC PICKER ---
+    if (diacriticPicker) {
+        DIACRITIC_CHARS.forEach(ch => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'diacritic-btn';
+            btn.textContent = ch;
+            btn.addEventListener('click', () => {
+                const start = searchInput.selectionStart ?? searchInput.value.length;
+                const end = searchInput.selectionEnd ?? searchInput.value.length;
+                searchInput.value = searchInput.value.slice(0, start) + ch + searchInput.value.slice(end);
+                const nextPos = start + ch.length;
+                searchInput.focus();
+                searchInput.setSelectionRange(nextPos, nextPos);
+                searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+            diacriticPicker.appendChild(btn);
+        });
+    }
+
+    // --- WORD OF THE DAY ---
+    function renderWordOfTheDay() {
+        if (!wotdContainer || dictionary.length === 0) return;
+        const word = getWordOfTheDay(dictionary);
+        if (!word) return;
+
+        wotdContainer.classList.remove('hidden');
+        wotdContainer.innerHTML = `
+            <div class="wotd-card">
+                <div class="wotd-header">
+                    <span class="wotd-badge">🌟 ${escapeHtml(t(currentLang, 'wotdTitle'))}</span>
+                    <button type="button" class="wotd-btn" id="wotd-inspect-btn">${escapeHtml(t(currentLang, 'wotdInspect'))}</button>
+                </div>
+                <div class="wotd-word">${escapeHtml(word.bribri)}</div>
+                <div class="wotd-trans">
+                    ${escapeHtml((word.english || [])[0] || '')} · ${escapeHtml((word.spanish || [])[0] || '')} · <span class="hebrew-text">${escapeHtml((word.hebrew || [])[0] || '')}</span>
+                </div>
+            </div>
+        `;
+        const inspectBtn = document.getElementById('wotd-inspect-btn');
+        if (inspectBtn) {
+            inspectBtn.addEventListener('click', () => {
+                searchInput.value = word.bribri;
+                renderCards([word], searchResultsContainer);
+            });
+        }
+    }
+
+    // --- SOUND & TONE LAB + GRAMMAR / CLASSIFIERS ---
+    function renderGuideLab() {
+        if (oralVowelsGrid) {
+            oralVowelsGrid.innerHTML = ORAL_VOWELS.map(v => `
+                <div class="vowel-card">
+                    <div><span class="vowel-char">${escapeHtml(v.char)}</span><span class="vowel-ipa">${escapeHtml(v.ipa)}</span></div>
+                    <div class="vowel-note">${escapeHtml(v.note[currentLang] || v.note.en)}</div>
+                </div>
+            `).join('');
+        }
+
+        if (nasalVowelsGrid) {
+            nasalVowelsGrid.innerHTML = NASAL_VOWELS.map(v => `
+                <div class="vowel-card">
+                    <div><span class="vowel-char">${escapeHtml(v.char)}</span><span class="vowel-ipa">(${escapeHtml(v.alt)})</span></div>
+                    <div class="vowel-note">${escapeHtml(v.note[currentLang] || v.note.en)}</div>
+                </div>
+            `).join('');
+        }
+
+        if (minimalPairsList) {
+            minimalPairsList.innerHTML = MINIMAL_PAIRS.map(p => `
+                <div class="minimal-pair-card">
+                    <div class="minimal-pair-words">
+                        <span><strong>${escapeHtml(p.a.word)}</strong> = ${escapeHtml(p.a.meaning[currentLang] || p.a.meaning.en)}</span>
+                        <span>vs.</span>
+                        <span><strong>${escapeHtml(p.b.word)}</strong> = ${escapeHtml(p.b.meaning[currentLang] || p.b.meaning.en)}</span>
+                    </div>
+                    <div class="minimal-pair-feature">${escapeHtml(p.feature[currentLang] || p.feature.en)}</div>
+                </div>
+            `).join('');
+        }
+
+        if (classifierClassSelect) {
+            const prevVal = classifierClassSelect.value || 'round';
+            classifierClassSelect.innerHTML = Object.entries(CLASSIFIER_DATA).map(([key, item]) => `
+                <option value="${escapeHtml(key)}">${escapeHtml(item.label[currentLang] || item.label.en)}</option>
+            `).join('');
+            classifierClassSelect.value = CLASSIFIER_DATA[prevVal] ? prevVal : 'round';
+            updateClassifierOutput();
+        }
+
+        if (dialectsGrid) {
+            dialectsGrid.innerHTML = DIALECTS.map(d => `
+                <div class="dialect-card">
+                    <div class="dialect-name">${escapeHtml(d.name)}</div>
+                    <div class="dialect-region">${escapeHtml(d.region[currentLang] || d.region.en)}</div>
+                    <div class="dialect-note">${escapeHtml(d.note[currentLang] || d.note.en)}</div>
+                </div>
+            `).join('');
+        }
+    }
+
+    function updateClassifierOutput() {
+        if (!classifierClassSelect || !classifierNumInput || !classifierOutput) return;
+        const clsKey = classifierClassSelect.value || 'round';
+        const num = Math.min(5, Math.max(1, Number(classifierNumInput.value) || 1));
+        if (classifierNumBadge) classifierNumBadge.textContent = String(num);
+
+        const data = CLASSIFIER_DATA[clsKey];
+        if (!data) return;
+        const numWord = data.forms[num - 1];
+        const noun = data.exampleNoun;
+        classifierOutput.innerHTML = `
+            <div class="classifier-phrase">${escapeHtml(noun.bribri)} ${escapeHtml(numWord)}</div>
+            <div class="classifier-meaning">${num} × ${escapeHtml(noun[currentLang] || noun.en)} (${escapeHtml(data.label[currentLang] || data.label.en)})</div>
+        `;
+    }
+
+    if (classifierClassSelect) classifierClassSelect.addEventListener('change', updateClassifierOutput);
+    if (classifierNumInput) classifierNumInput.addEventListener('input', updateClassifierOutput);
+
+    // --- OFFLINE FLASHCARDS ---
+    const FLASHCARD_STORAGE_KEY = 'bribri_flashcards_mastered';
+    let masteredIds = new Set();
+    let practicePool = [];
+    let practiceIndex = 0;
+    let isFlipped = false;
+
+    function loadMastered() {
+        try {
+            const raw = localStorage.getItem(FLASHCARD_STORAGE_KEY);
+            const parsed = raw ? JSON.parse(raw) : [];
+            masteredIds = new Set(Array.isArray(parsed) ? parsed : []);
+        } catch {
+            masteredIds = new Set();
+        }
+    }
+
+    function saveMastered() {
+        try {
+            localStorage.setItem(FLASHCARD_STORAGE_KEY, JSON.stringify([...masteredIds]));
+        } catch {
+            // Ignore storage errors
+        }
+    }
+
+    function initPractice() {
+        if (!practiceCategorySelect || dictionary.length === 0) return;
+        loadMastered();
+
+        const preferred = ['Greetings', 'Animals', 'Nature', 'Food', 'Numbers', 'Body Parts', 'Family', 'Colors', 'Expresiones Frecuentes', 'Verbs'];
+        const available = [...new Set(dictionary.map(e => e.category).filter(c => c && c !== 'General'))];
+        available.sort((a, b) => {
+            const ia = preferred.indexOf(a);
+            const ib = preferred.indexOf(b);
+            if (ia !== -1 && ib !== -1) return ia - ib;
+            if (ia !== -1) return -1;
+            if (ib !== -1) return 1;
+            return a.localeCompare(b);
+        });
+
+        practiceCategorySelect.innerHTML = available.map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join('');
+        buildPracticePool();
+    }
+
+    function buildPracticePool() {
+        if (!practiceCategorySelect) return;
+        const cat = practiceCategorySelect.value;
+        practicePool = dictionary.filter(e => e.category === cat);
+        practiceIndex = 0;
+        isFlipped = false;
+        renderFlashcard();
+    }
+
+    function renderFlashcard() {
+        if (!flashcardStage || !practiceProgressText || !practiceProgressFill) return;
+        if (practicePool.length === 0) {
+            flashcardStage.innerHTML = '';
+            return;
+        }
+
+        const total = practicePool.length;
+        const done = practicePool.filter(e => masteredIds.has(e.id)).length;
+        const pct = Math.round((done / total) * 100);
+        practiceProgressText.textContent = t(currentLang, 'practiceProgress', { done, total });
+        practiceProgressFill.style.width = `${pct}%`;
+
+        const unmastered = practicePool.filter(e => !masteredIds.has(e.id));
+        if (unmastered.length === 0) {
+            flashcardStage.innerHTML = `<div class="success-message">${escapeHtml(t(currentLang, 'practiceComplete'))}</div>`;
+            return;
+        }
+
+        if (practiceIndex >= unmastered.length) practiceIndex = 0;
+        const cardEntry = unmastered[practiceIndex];
+
+        flashcardStage.innerHTML = `
+            <div class="flashcard" id="active-flashcard" role="button" tabindex="0">
+                <div class="flashcard-word">${escapeHtml(cardEntry.bribri)}</div>
+                ${isFlipped ? `
+                    <div class="flashcard-back">
+                        <div><strong>EN:</strong> ${escapeHtml((cardEntry.english || []).join(', '))}</div>
+                        <div><strong>ES:</strong> ${escapeHtml((cardEntry.spanish || []).join(', '))}</div>
+                        <div class="hebrew-text"><strong>עב:</strong> ${escapeHtml((cardEntry.hebrew || []).join(', '))}</div>
+                        ${cardEntry.context ? `<div class="context">${escapeHtml(cardEntry.context)}</div>` : ''}
+                    </div>
+                ` : `<div class="flashcard-hint">${escapeHtml(t(currentLang, 'practiceFlipHint'))}</div>`}
+            </div>
+            <div class="flashcard-actions">
+                <button type="button" id="fc-again-btn" class="btn-again">${escapeHtml(t(currentLang, 'practiceAgain'))}</button>
+                <button type="button" id="fc-known-btn">${escapeHtml(t(currentLang, 'practiceKnown'))}</button>
+            </div>
+        `;
+
+        const cardEl = document.getElementById('active-flashcard');
+        if (cardEl) {
+            const flip = () => {
+                isFlipped = !isFlipped;
+                renderFlashcard();
+            };
+            cardEl.addEventListener('click', flip);
+            cardEl.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    flip();
+                }
+            });
+        }
+
+        const againBtn = document.getElementById('fc-again-btn');
+        if (againBtn) {
+            againBtn.addEventListener('click', () => {
+                practiceIndex = (practiceIndex + 1) % unmastered.length;
+                isFlipped = false;
+                renderFlashcard();
+            });
+        }
+
+        const knownBtn = document.getElementById('fc-known-btn');
+        if (knownBtn) {
+            knownBtn.addEventListener('click', () => {
+                masteredIds.add(cardEntry.id);
+                saveMastered();
+                isFlipped = false;
+                renderFlashcard();
+            });
+        }
+    }
+
+    if (practiceCategorySelect) practiceCategorySelect.addEventListener('change', buildPracticePool);
+    if (practiceResetBtn) {
+        practiceResetBtn.addEventListener('click', () => {
+            practicePool.forEach(e => masteredIds.delete(e.id));
+            saveMastered();
+            practiceIndex = 0;
+            isFlipped = false;
+            renderFlashcard();
+        });
+    }
 
     // --- FUSE.JS SEARCH LOGIC ---
     searchInput.addEventListener('input', () => {
