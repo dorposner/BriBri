@@ -1,5 +1,14 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getSavedLang, SUPPORTED_LANGS, t } from "./i18n.js";
+import {
+    createBribriFuse,
+    searchDictionary,
+    normalizeForSearch,
+    escapeHtml,
+    formatSource,
+    getCleanFirstLetter
+} from "./search-utils.js";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
@@ -19,14 +28,21 @@ const firebaseConfig = {
 const firebaseApp = initializeApp(firebaseConfig);
 const db = getFirestore(firebaseApp);
 
+const PAGE_SIZE = 50;
+
 document.addEventListener('DOMContentLoaded', () => {
     // 1. PWA Service Worker Registration
     if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
+        const registerSW = () => {
             navigator.serviceWorker.register('./sw.js').catch(err => {
                 console.log('ServiceWorker registration failed: ', err);
             });
-        });
+        };
+        if (document.readyState === 'complete') {
+            registerSW();
+        } else {
+            window.addEventListener('load', registerSW);
+        }
     }
 
     // DOM Elements
@@ -34,29 +50,71 @@ document.addEventListener('DOMContentLoaded', () => {
     const translateBtn = document.getElementById('translate-btn');
     const searchResultsContainer = document.getElementById('results-container');
     const suggestionsContainer = document.getElementById('suggestions-container');
-    
+
     const categoryGrid = document.getElementById('category-grid');
     const categoryResults = document.getElementById('category-results');
-    
+
     const indexLangSelect = document.getElementById('index-lang');
+    const indexJumpBar = document.getElementById('index-jump-bar');
     const indexResultsContainer = document.getElementById('index-results');
     const indexWordResult = document.getElementById('index-word-result');
 
+    const langBtns = document.querySelectorAll('.lang-btn');
+
+    let currentLang = getSavedLang();
     let dictionary = [];
     let fuse = null;
+    let indexInitialized = false;
+
+    // --- UI LANGUAGE SWITCHER & RTL ---
+    function applyUiLang(lang) {
+        currentLang = SUPPORTED_LANGS.includes(lang) ? lang : 'en';
+        try {
+            localStorage.setItem('bribri_ui_lang', currentLang);
+        } catch {
+            // Ignore storage errors
+        }
+
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = currentLang === 'he' ? 'rtl' : 'ltr';
+
+        langBtns.forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.lang === currentLang);
+        });
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            el.textContent = t(currentLang, key);
+        });
+
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+            const key = el.getAttribute('data-i18n-placeholder');
+            el.setAttribute('placeholder', t(currentLang, key));
+        });
+    }
+
+    langBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            applyUiLang(btn.dataset.lang);
+        });
+    });
+
+    applyUiLang(currentLang);
 
     // Load Data
     fetch('dictionary.json')
-        .then(response => response.json())
+        .then(response => {
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return response.json();
+        })
         .then(data => {
             dictionary = data;
-            initFuse();
+            fuse = createBribriFuse(Fuse, dictionary);
             initCategories();
-            initIndex();
         })
         .catch(err => {
             console.error('Error loading dictionary:', err);
-            searchResultsContainer.innerHTML = `<div class="error-message"><p>Failed to load dictionary data.</p></div>`;
+            searchResultsContainer.innerHTML = `<div class="error-message"><p>${escapeHtml(t(currentLang, 'loadDictError'))}</p></div>`;
         });
 
     // --- SPA TABS LOGIC ---
@@ -65,60 +123,46 @@ document.addEventListener('DOMContentLoaded', () => {
 
     tabBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-            // Remove active classes
             tabBtns.forEach(b => b.classList.remove('active'));
             views.forEach(v => {
                 v.classList.remove('active');
                 v.classList.add('hidden');
             });
 
-            // Add active class to clicked tab and corresponding view
             btn.classList.add('active');
             const targetId = btn.getAttribute('data-target');
             const targetView = document.getElementById(targetId);
             targetView.classList.remove('hidden');
             targetView.classList.add('active');
+
+            if (targetId === 'view-index' && !indexInitialized && dictionary.length > 0) {
+                initIndex();
+            }
         });
     });
 
     // --- FUSE.JS SEARCH LOGIC ---
-    function initFuse() {
-        // Setup Fuse options for fuzzy searching across all languages
-        const options = {
-            includeScore: true,
-            threshold: 0.3, // 0.0 is exact match, 1.0 is matches everything
-            keys: [
-                { name: 'bribri', weight: 1.0 },
-                { name: 'english', weight: 0.8 },
-                { name: 'spanish', weight: 0.8 },
-                { name: 'hebrew', weight: 0.8 }
-            ]
-        };
-        fuse = new Fuse(dictionary, options);
-    }
-
     searchInput.addEventListener('input', () => {
         const query = searchInput.value.trim();
-        if (query.length < 2) {
+        if (!fuse || normalizeForSearch(query).length < 2) {
             suggestionsContainer.classList.add('hidden');
             return;
         }
 
-        const results = fuse.search(query).slice(0, 5); // top 5 suggestions
-        
+        const results = searchDictionary(fuse, query).slice(0, 5);
+
         if (results.length === 0) {
             suggestionsContainer.classList.add('hidden');
             return;
         }
 
         suggestionsContainer.innerHTML = '';
-        results.forEach(res => {
-            const entry = res.item;
+        results.forEach(entry => {
             const div = document.createElement('div');
             div.className = 'suggestion-item';
             div.innerHTML = `
-                <span class="suggestion-match">${entry.bribri}</span>
-                <span class="suggestion-sub">${entry.english.join(', ')} | ${entry.spanish.join(', ')}</span>
+                <span class="suggestion-match">${escapeHtml(entry.bribri)}</span>
+                <span class="suggestion-sub">${escapeHtml((entry.english || []).join(', '))} | ${escapeHtml((entry.spanish || []).join(', '))}</span>
             `;
             div.addEventListener('click', () => {
                 searchInput.value = entry.bribri;
@@ -147,11 +191,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function performSearch() {
         const query = searchInput.value.trim();
-        if (!query) return;
+        if (!query || !fuse) return;
 
-        const results = fuse.search(query).map(r => r.item);
+        const results = searchDictionary(fuse, query);
         if (results.length === 0) {
-            searchResultsContainer.innerHTML = `<div class="error-message"><p>Word "${query}" not found.</p></div>`;
+            searchResultsContainer.innerHTML = `<div class="error-message"><p>${escapeHtml(t(currentLang, 'wordNotFound', { query }))}</p></div>`;
             return;
         }
         renderCards(results, searchResultsContainer);
@@ -159,46 +203,42 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- CATEGORIES LOGIC ---
     function initCategories() {
-        // Extract unique categories
         const categories = new Set();
         dictionary.forEach(entry => {
             if (entry.category) categories.add(entry.category);
         });
 
+        categoryGrid.innerHTML = '';
         categories.forEach(cat => {
             const btn = document.createElement('button');
             btn.className = 'category-btn';
             btn.textContent = cat;
             btn.addEventListener('click', () => {
-                // Highlight active category
                 document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
-                
-                // Filter and show
+
                 const filtered = dictionary.filter(e => e.category === cat);
                 renderCards(filtered, categoryResults);
-                
-                // Scroll down to the results
                 categoryResults.scrollIntoView({ behavior: 'smooth' });
             });
             categoryGrid.appendChild(btn);
         });
     }
 
-    // --- REVERSE INDEX LOGIC ---
-    indexLangSelect.addEventListener('change', initIndex);
+    // --- REVERSE INDEX LOGIC (LAZY RENDERED) ---
+    indexLangSelect.addEventListener('change', () => {
+        if (dictionary.length > 0) initIndex();
+    });
 
     function initIndex() {
+        indexInitialized = true;
         const lang = indexLangSelect.value;
         const alphabetGroups = {};
 
         dictionary.forEach(entry => {
-            // Get the target word based on language selected
-            let wordsToIndex = [];
-            if (lang === 'bribri') wordsToIndex = [entry.bribri];
-            else wordsToIndex = entry[lang]; // english, spanish, hebrew are arrays
-
+            const wordsToIndex = lang === 'bribri' ? [entry.bribri] : (entry[lang] || []);
             wordsToIndex.forEach(word => {
+                if (!word) return;
                 const firstLetter = getCleanFirstLetter(word);
                 if (!alphabetGroups[firstLetter]) {
                     alphabetGroups[firstLetter] = [];
@@ -207,21 +247,36 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        // Sort keys and generate UI
         const sortedLetters = Object.keys(alphabetGroups).sort();
         indexResultsContainer.innerHTML = '';
         indexWordResult.innerHTML = '';
+        indexJumpBar.innerHTML = '';
+
+        const frag = document.createDocumentFragment();
+        const jumpFrag = document.createDocumentFragment();
 
         sortedLetters.forEach(letter => {
+            const groupId = `alpha-group-${encodeURIComponent(letter)}`;
+
+            const jumpBtn = document.createElement('button');
+            jumpBtn.type = 'button';
+            jumpBtn.className = 'jump-letter-btn';
+            jumpBtn.textContent = letter;
+            jumpBtn.addEventListener('click', () => {
+                const target = document.getElementById(groupId);
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+            jumpFrag.appendChild(jumpBtn);
+
             const groupDiv = document.createElement('div');
             groupDiv.className = 'alpha-group';
-            
+            groupDiv.id = groupId;
+
             const header = document.createElement('div');
             header.className = 'alpha-letter';
             header.textContent = letter;
             groupDiv.appendChild(header);
 
-            // Sort words within the letter
             alphabetGroups[letter].sort((a, b) => a.word.localeCompare(b.word));
 
             alphabetGroups[letter].forEach(item => {
@@ -235,44 +290,85 @@ document.addEventListener('DOMContentLoaded', () => {
                 groupDiv.appendChild(wordDiv);
             });
 
-            indexResultsContainer.appendChild(groupDiv);
+            frag.appendChild(groupDiv);
         });
+
+        indexJumpBar.appendChild(jumpFrag);
+        indexResultsContainer.appendChild(frag);
     }
 
-    function getCleanFirstLetter(str) {
-        // Handle accented chars for sorting nicely
-        const cleanStr = str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['¿]/g, "").trim();
-        return cleanStr.charAt(0).toUpperCase();
+    // --- RENDER FUNCTION WITH PAGINATION & SAFE ESCAPING ---
+    function createResultCard(entry) {
+        const card = document.createElement('div');
+        card.className = 'result-card';
+
+        const src = formatSource(entry.source);
+        const sourceHtml = src.label
+            ? (src.isUrl
+                ? `<a href="${escapeHtml(src.href)}" target="_blank" rel="noopener noreferrer" class="source-link">${escapeHtml(t(currentLang, 'sourcePrefix'))} ${escapeHtml(src.label)}</a>`
+                : `<div class="source-link">${escapeHtml(t(currentLang, 'sourcePrefix'))} ${escapeHtml(src.label)}</div>`)
+            : '';
+
+        card.innerHTML = `
+            <div class="bribri-word">${escapeHtml(entry.bribri)}</div>
+            <div class="context">${escapeHtml(entry.context)}</div>
+            <div class="translations">
+                <div class="lang-group">
+                    <div class="lang-label">English</div>
+                    <div class="lang-words">${escapeHtml((entry.english || []).join(', '))}</div>
+                </div>
+                <div class="lang-group">
+                    <div class="lang-label">Español</div>
+                    <div class="lang-words">${escapeHtml((entry.spanish || []).join(', '))}</div>
+                </div>
+                <div class="lang-group">
+                    <div class="lang-label">עברית</div>
+                    <div class="lang-words hebrew-text">${escapeHtml((entry.hebrew || []).join(', '))}</div>
+                </div>
+            </div>
+            ${sourceHtml}
+        `;
+        return card;
     }
 
-    // --- RENDER FUNCTION ---
     function renderCards(results, container) {
         container.innerHTML = '';
-        results.forEach(entry => {
-            const card = document.createElement('div');
-            card.className = 'result-card';
-            
-            card.innerHTML = `
-                <div class="bribri-word">${entry.bribri}</div>
-                <div class="context">${entry.context}</div>
-                <div class="translations">
-                    <div class="lang-group">
-                        <div class="lang-label">English</div>
-                        <div class="lang-words">${entry.english.join(', ')}</div>
-                    </div>
-                    <div class="lang-group">
-                        <div class="lang-label">Español</div>
-                        <div class="lang-words">${entry.spanish.join(', ')}</div>
-                    </div>
-                    <div class="lang-group">
-                        <div class="lang-label">עברית</div>
-                        <div class="lang-words hebrew-text">${entry.hebrew.join(', ')}</div>
-                    </div>
-                </div>
-                ${entry.source ? `<a href="${entry.source}" target="_blank" class="source-link">Source: Haakon Krohn Dictionary</a>` : ''}
-            `;
-            container.appendChild(card);
-        });
+        let shown = 0;
+
+        const metaEl = document.createElement('div');
+        metaEl.className = 'results-meta';
+        if (results.length > 1) {
+            container.appendChild(metaEl);
+        }
+
+        const listEl = document.createElement('div');
+        container.appendChild(listEl);
+
+        const loadMoreBtn = document.createElement('button');
+        loadMoreBtn.type = 'button';
+        loadMoreBtn.className = 'load-more-btn';
+        loadMoreBtn.textContent = t(currentLang, 'loadMore');
+
+        function appendBatch() {
+            const nextSlice = results.slice(shown, shown + PAGE_SIZE);
+            const frag = document.createDocumentFragment();
+            nextSlice.forEach(entry => frag.appendChild(createResultCard(entry)));
+            listEl.appendChild(frag);
+            shown += nextSlice.length;
+
+            if (results.length > 1) {
+                metaEl.textContent = t(currentLang, 'resultsCount', { shown, total: results.length });
+            }
+
+            if (shown >= results.length) {
+                loadMoreBtn.remove();
+            } else if (!loadMoreBtn.isConnected) {
+                container.appendChild(loadMoreBtn);
+            }
+        }
+
+        loadMoreBtn.addEventListener('click', appendBatch);
+        appendBatch();
     }
 
     // --- SUGGEST FORM LOGIC ---
@@ -283,7 +379,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (suggestForm) {
         suggestForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            
+
             const bribriWord = document.getElementById('suggest-bribri').value.trim();
             const translation = document.getElementById('suggest-translation').value.trim();
             const context = document.getElementById('suggest-context').value.trim();
@@ -291,12 +387,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (!bribriWord || !translation) return;
 
-            // Check for similar words
             if (fuse) {
-                const similar = fuse.search(bribriWord);
-                // Filter for very close matches (score < 0.3 means it's a strong match)
+                const similar = fuse.search(normalizeForSearch(bribriWord));
                 const verySimilar = similar.filter(res => res.score < 0.3).slice(0, 3);
-                
+
                 if (verySimilar.length > 0) {
                     let msg = "Wait! We found similar words already in the dictionary:\n\n";
                     verySimilar.forEach(res => {
@@ -305,20 +399,17 @@ document.addEventListener('DOMContentLoaded', () => {
                         msg += `- ${word.bribri} (${transPreview})\n`;
                     });
                     msg += "\nAre you sure you want to suggest this as a NEW word?";
-                    
+
                     if (!confirm(msg)) {
-                        return; // User cancelled
+                        return;
                     }
                 }
             }
 
-            // Show loading state
-            const originalBtnText = suggestSubmitBtn.textContent;
-            suggestSubmitBtn.textContent = 'Submitting...';
+            suggestSubmitBtn.textContent = t(currentLang, 'suggestSubmitting');
             suggestSubmitBtn.disabled = true;
 
             try {
-                // Add to Firebase
                 await addDoc(collection(db, "suggestions"), {
                     bribri: bribriWord,
                     translation: translation,
@@ -327,20 +418,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     timestamp: serverTimestamp()
                 });
 
-                // Show success
                 suggestForm.reset();
                 suggestSuccess.classList.remove('hidden');
-                
-                // Hide success message after 5 seconds
+
                 setTimeout(() => {
                     suggestSuccess.classList.add('hidden');
                 }, 5000);
             } catch (error) {
                 console.error("Error adding document: ", error);
-                alert("There was an error submitting your word. Please try again.");
+                alert(t(currentLang, 'suggestError'));
             } finally {
-                // Reset button
-                suggestSubmitBtn.textContent = originalBtnText;
+                suggestSubmitBtn.textContent = t(currentLang, 'suggestSubmit');
                 suggestSubmitBtn.disabled = false;
             }
         });

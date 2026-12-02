@@ -166,11 +166,13 @@ async function handleApprove(id, suggestionData, cardElement) {
         // or just put it in english for now and the admin can edit later if needed.
         // Or better, let's put it in both English and Spanish to be safe, or just English.
         const isHebrew = /[\u0590-\u05FF]/.test(suggestionData.translation);
-        
+        const nextId = dictionary.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1;
+
         const newEntry = {
+            id: nextId,
             bribri: suggestionData.bribri,
             english: isHebrew ? [] : [suggestionData.translation],
-            spanish: isHebrew ? [] : [suggestionData.translation],
+            spanish: [],
             hebrew: isHebrew ? [suggestionData.translation] : [],
             context: suggestionData.context || "",
             category: "Community Suggestion",

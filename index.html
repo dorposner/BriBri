@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bribri Translator & Dictionary | Diccionario Bribri — Español, English & עברית</title>
     <meta name="description" content="Free online Bribri language translator and dictionary (Costa Rica). Instant fuzzy search across Bribri, Spanish (Español), English, and Hebrew (עברית), with categories, A-Z index, and pronunciation guide.">
     <meta name="keywords" content="Bribri translator, Bribri dictionary, Diccionario Bribri Español, Lengua Bribri Costa Rica, Bribri to English, Bribri to Spanish, מילון בריברי, Talamanca indigenous language, Dor Posner, Kesher Ecosystem">
@@ -33,7 +33,7 @@
 
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/fuse.js/dist/fuse.js"></script>
+    <script src="./vendor/fuse.min.js"></script>
 
     <!-- Schema.org JSON-LD (Connected to Kesher Ecosystem Knowledge Graph) -->
     <script type="application/ld+json">
@@ -106,9 +106,14 @@
 <body>
     <div class="app-container">
         <header>
+            <div class="lang-switcher" role="group" aria-label="Interface language">
+                <button type="button" class="lang-btn active" data-lang="en">EN</button>
+                <button type="button" class="lang-btn" data-lang="es">ES</button>
+                <button type="button" class="lang-btn" data-lang="he">עב</button>
+            </div>
             <img src="./icon.png" alt="Bribri Translator Logo" class="header-logo">
-            <h1>Bribri Translator</h1>
-            <p>Discover the language of the Bribri people</p>
+            <h1 data-i18n="appTitle">Bribri Translator</h1>
+            <p data-i18n="appSubtitle">Discover the language of the Bribri people</p>
         </header>
 
         <!-- Navigation moved to bottom -->        <main>
@@ -117,13 +122,13 @@
                 <div class="search-section">
                     <div class="input-group">
                         <input type="text" id="search-input"
-                            placeholder="Search in English, Spanish, Hebrew or Bribri..." autocomplete="off">
-                        <button id="translate-btn">Translate</button>
+                            placeholder="Search in English, Spanish, Hebrew or Bribri..." data-i18n-placeholder="searchPlaceholder" autocomplete="off">
+                        <button id="translate-btn" data-i18n="searchBtn">Translate</button>
                         <!-- Auto-suggestions dropdown container -->
                         <div id="suggestions-container" class="suggestions-container hidden"></div>
                     </div>
 
-                    <div class="language-info">
+                    <div class="language-info" data-i18n="searchInfo">
                         Fuzzy Search works across English, Español, עברית, and Bribri.
                     </div>
                 </div>
@@ -135,14 +140,14 @@
                             <circle cx="11" cy="11" r="8"></circle>
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
-                        <p>Enter a word to start translating</p>
+                        <p data-i18n="searchEmptyPrompt">Enter a word to start translating</p>
                     </div>
                 </div>
             </div>
 
             <!-- View: Categories -->
             <div id="view-categories" class="view hidden">
-                <h2 class="view-title">Browse by Category</h2>
+                <h2 class="view-title" data-i18n="categoriesTitle">Browse by Category</h2>
                 <div id="category-grid" class="category-grid">
                     <!-- Categories injected here -->
                 </div>
@@ -151,9 +156,9 @@
 
             <!-- View: A-Z Index -->
             <div id="view-index" class="view hidden">
-                <h2 class="view-title">Alphabetical Index</h2>
+                <h2 class="view-title" data-i18n="indexTitle">Alphabetical Index</h2>
                 <div class="index-controls">
-                    <label for="index-lang">Select Language:</label>
+                    <label for="index-lang" data-i18n="indexLangLabel">Select Language:</label>
                     <select id="index-lang">
                         <option value="bribri">Bribri</option>
                         <option value="english">English</option>
@@ -161,6 +166,7 @@
                         <option value="hebrew">עברית</option>
                     </select>
                 </div>
+                <div id="index-jump-bar" class="index-jump-bar"></div>
                 <div id="index-results" class="index-container">
                     <!-- Alphabet groups injected here -->
                 </div>
@@ -170,27 +176,27 @@
 
             <!-- View: Pronunciation Guide -->
             <div id="view-guide" class="view hidden">
-                <h2 class="view-title">Pronunciation Guide</h2>
+                <h2 class="view-title" data-i18n="guideTitle">Pronunciation Guide</h2>
                 <div class="guide-content">
-                    <p>The Bribri language uses a Latin alphabet with special diacritics to indicate tones and unique
+                    <p data-i18n="guideIntro">The Bribri language uses a Latin alphabet with special diacritics to indicate tones and unique
                         sounds.</p>
 
-                    <h3>Vowels and Tones</h3>
+                    <h3 data-i18n="guideVowelsTitle">Vowels and Tones</h3>
                     <ul>
-                        <li><strong>High Tone (´):</strong> E.g., <code>í</code>. Pronounced with a higher pitch.</li>
-                        <li><strong>Low/Falling Tone (`):</strong> E.g., <code>à</code>. Pronounced with a lower or
+                        <li data-i18n="guideHighTone"><strong>High Tone (´):</strong> E.g., <code>í</code>. Pronounced with a higher pitch.</li>
+                        <li data-i18n="guideLowTone"><strong>Low/Falling Tone (`):</strong> E.g., <code>à</code>. Pronounced with a lower or
                             falling pitch.</li>
-                        <li><strong>Nasal Vowels (~):</strong> E.g., <code>ã</code>. Pronounced through the nose.</li>
+                        <li data-i18n="guideNasal"><strong>Nasal Vowels (~):</strong> E.g., <code>ã</code>. Pronounced through the nose.</li>
                     </ul>
 
-                    <h3>Consonants</h3>
+                    <h3 data-i18n="guideConsonantsTitle">Consonants</h3>
                     <ul>
-                        <li><strong>Glottal Stop ('):</strong> E.g., <code>Bua'</code>. A brief pause or catch in the
+                        <li data-i18n="guideGlottal"><strong>Glottal Stop ('):</strong> E.g., <code>Bua'</code>. A brief pause or catch in the
                             throat, similar to the middle of "uh-oh".</li>
-                        <li><strong>Sh / Ts:</strong> Common blends that are pronounced sharply.</li>
+                        <li data-i18n="guideBlends"><strong>Sh / Ts:</strong> Common blends that are pronounced sharply.</li>
                     </ul>
 
-                    <div class="tip-box">
+                    <div class="tip-box" data-i18n="guideTip">
                         <strong>Tip:</strong> Many words change their meaning based solely on their tone!
                     </div>
                 </div>
@@ -198,45 +204,45 @@
 
             <!-- View: Suggest a Word -->
             <div id="view-suggest" class="view hidden">
-                <h2 class="view-title">Suggest a Word</h2>
+                <h2 class="view-title" data-i18n="suggestTitle">Suggest a Word</h2>
                 <div class="suggest-content">
-                    <p>Help us grow the dictionary! Submit a new word or phrase, and it will be reviewed before being added.</p>
+                    <p data-i18n="suggestIntro">Help us grow the dictionary! Submit a new word or phrase, and it will be reviewed before being added.</p>
                     <form id="suggest-form" class="suggest-form">
                         <div class="form-group">
-                            <label for="suggest-bribri">Bribri Word *</label>
-                            <input type="text" id="suggest-bribri" required placeholder="e.g. Tsìri">
+                            <label for="suggest-bribri" data-i18n="suggestBribriLabel">Bribri Word *</label>
+                            <input type="text" id="suggest-bribri" required placeholder="e.g. Tsìri" data-i18n-placeholder="suggestBribriPlaceholder">
                         </div>
                         <div class="form-group">
-                            <label for="suggest-translation">Translation *</label>
-                            <input type="text" id="suggest-translation" required placeholder="English, Spanish, or Hebrew">
+                            <label for="suggest-translation" data-i18n="suggestTransLabel">Translation *</label>
+                            <input type="text" id="suggest-translation" required placeholder="English, Spanish, or Hebrew" data-i18n-placeholder="suggestTransPlaceholder">
                         </div>
                         <div class="form-group">
-                            <label for="suggest-context">Context / Example Sentence</label>
-                            <textarea id="suggest-context" rows="3" placeholder="How is this word used?"></textarea>
+                            <label for="suggest-context" data-i18n="suggestContextLabel">Context / Example Sentence</label>
+                            <textarea id="suggest-context" rows="3" placeholder="How is this word used?" data-i18n-placeholder="suggestContextPlaceholder"></textarea>
                         </div>
                         <div class="form-group">
-                            <label for="suggest-name">Your Name (Optional)</label>
-                            <input type="text" id="suggest-name" placeholder="To give you credit!">
+                            <label for="suggest-name" data-i18n="suggestNameLabel">Your Name (Optional)</label>
+                            <input type="text" id="suggest-name" placeholder="To give you credit!" data-i18n-placeholder="suggestNamePlaceholder">
                         </div>
-                        <button type="submit" id="suggest-submit-btn">Submit Word</button>
-                        <div id="suggest-success" class="success-message hidden">Thank you! Your word has been submitted for review.</div>
+                        <button type="submit" id="suggest-submit-btn" data-i18n="suggestSubmit">Submit Word</button>
+                        <div id="suggest-success" class="success-message hidden" data-i18n="suggestSuccess">Thank you! Your word has been submitted for review.</div>
                     </form>
                 </div>
             </div>
         </main>
 
         <footer>
-            <p>Created for the preservation and study of the Bribri language by <a href="https://kesher.me" target="_blank" rel="noopener noreferrer" style="color: var(--primary-color); font-weight: 600; text-decoration: none;">Dor Posner (Kesher Ecosystem)</a>.</p>
-            <p style="margin-top: 0.5rem;"><a href="https://buymeacoffee.com/dorposner" target="_blank" rel="noopener noreferrer" style="color: var(--primary-color); font-weight: 600; text-decoration: none;">☕ Buy me a coffee</a></p>
+            <p><span data-i18n="footerCreated">Created for the preservation and study of the Bribri language by</span> <a href="https://kesher.me" target="_blank" rel="noopener noreferrer" style="color: var(--primary-color); font-weight: 600; text-decoration: none;">Dor Posner (Kesher Ecosystem)</a>.</p>
+            <p style="margin-top: 0.5rem;"><a href="https://buymeacoffee.com/dorposner" target="_blank" rel="noopener noreferrer" style="color: var(--primary-color); font-weight: 600; text-decoration: none;" data-i18n="footerCoffee">☕ Buy me a coffee</a></p>
         </footer>
 
         <!-- Bottom Navigation Bar -->
         <nav class="tabs bottom-nav">
-            <button class="tab-btn active" data-target="view-search">Search</button>
-            <button class="tab-btn" data-target="view-categories">Categories</button>
-            <button class="tab-btn" data-target="view-index">A-Z Index</button>
-            <button class="tab-btn" data-target="view-guide">Guide</button>
-            <button class="tab-btn" data-target="view-suggest">Suggest</button>
+            <button class="tab-btn active" data-target="view-search" data-i18n="navSearch">Search</button>
+            <button class="tab-btn" data-target="view-categories" data-i18n="navCategories">Categories</button>
+            <button class="tab-btn" data-target="view-index" data-i18n="navIndex">A-Z Index</button>
+            <button class="tab-btn" data-target="view-guide" data-i18n="navGuide">Guide</button>
+            <button class="tab-btn" data-target="view-suggest" data-i18n="navSuggest">Suggest</button>
         </nav>
     </div>
 
