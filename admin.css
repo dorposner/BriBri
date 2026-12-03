@@ -42,6 +42,11 @@ body {
 .admin-header h1 { color: var(--primary-color); }
 .admin-header p { color: var(--text-secondary); }
 
+.header-actions { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.token-status { font-size: 0.8rem; font-weight: 700; padding: 0.35rem 0.7rem; border-radius: 999px; }
+.token-status.ready { background: rgba(46, 125, 50, 0.12); color: var(--success-color); border: 1px solid rgba(46, 125, 50, 0.3); }
+.token-status.missing { background: rgba(178, 58, 72, 0.12); color: var(--error-color); border: 1px solid rgba(178, 58, 72, 0.3); }
+
 .settings-btn {
     cursor: pointer;
     background-color: var(--surface-color);
@@ -138,4 +143,13 @@ body {
 .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
 .form-group label { font-weight: 600; font-size: 0.9rem; }
 .form-group input { padding: 0.75rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: monospace; }
+.edit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin: 1rem 0; padding: 1rem; background: var(--background-color); border-radius: var(--radius-md); }
+.edit-field { display: flex; flex-direction: column; gap: 0.25rem; }
+.edit-field label { font-size: 0.75rem; font-weight: 700; color: var(--primary-color); }
+.edit-field input, .edit-field select { padding: 0.5rem 0.65rem; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.9rem; background: var(--surface-color); }
+
+.modal-actions { display: flex; gap: 0.75rem; margin-top: 1rem; }
+.modal-actions .btn.primary { margin-top: 0; }
+.btn.secondary { background-color: var(--background-color); color: var(--text-primary); border: 1px solid var(--border-color); }
+
 .form-group input:focus { outline: none; border-color: var(--primary-color); }

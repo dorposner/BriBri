@@ -13,10 +13,12 @@
         <header class="admin-header">
             <div class="header-content">
                 <h1>Bribri Dictionary Admin</h1>
-                <p>Review and approve word suggestions</p>
+                <p>Review, edit, and publish community word suggestions</p>
             </div>
-            <div class="settings-btn" id="settings-toggle">
-                ⚙️ Settings
+            <div class="header-actions">
+                <span id="token-status" class="token-status missing">Token Missing</span>
+                <button type="button" class="settings-btn" id="refresh-btn">↻ Refresh</button>
+                <button type="button" class="settings-btn" id="settings-toggle">⚙️ Settings</button>
             </div>
         </header>
 
@@ -24,12 +26,15 @@
         <div id="settings-modal" class="modal hidden">
             <div class="modal-content">
                 <h2>Admin Settings</h2>
-                <p>To approve words and automatically save them to the repository, provide your GitHub Personal Access Token.</p>
+                <p>To approve words and commit directly to <code>dorposner/BriBri</code>, paste a GitHub Personal Access Token with <strong>Contents: Read and write</strong> permission.</p>
                 <div class="form-group">
-                    <label for="github-token">GitHub Token (ghp_...)</label>
+                    <label for="github-token">GitHub Token (ghp_... / github_pat_...)</label>
                     <input type="password" id="github-token" placeholder="Paste token here">
                 </div>
-                <button id="save-settings-btn" class="btn primary">Save & Close</button>
+                <div class="modal-actions">
+                    <button type="button" id="save-settings-btn" class="btn primary">Save &amp; Close</button>
+                    <button type="button" id="close-settings-btn" class="btn secondary">Cancel</button>
+                </div>
             </div>
         </div>
 
@@ -56,12 +61,54 @@
             </div>
             <div class="suggestion-body">
                 <div class="detail-row">
-                    <span class="label">Translation:</span>
+                    <span class="label">Original Submission:</span>
                     <span class="translation-text"></span>
                 </div>
-                <div class="detail-row context-row">
-                    <span class="label">Context:</span>
-                    <span class="context-text"></span>
+                <div class="edit-grid">
+                    <div class="edit-field">
+                        <label>Bribri *</label>
+                        <input type="text" class="edit-bribri">
+                    </div>
+                    <div class="edit-field">
+                        <label>Category</label>
+                        <select class="edit-category">
+                            <option value="Community Suggestion">Community Suggestion</option>
+                            <option value="General">General</option>
+                            <option value="Mythology & Culture">Mythology &amp; Culture</option>
+                            <option value="Greetings">Greetings</option>
+                            <option value="Expresiones Frecuentes">Expresiones Frecuentes</option>
+                            <option value="Animals">Animals</option>
+                            <option value="Nature">Nature</option>
+                            <option value="Food">Food</option>
+                            <option value="Numbers">Numbers</option>
+                            <option value="Body Parts">Body Parts</option>
+                            <option value="Family">Family</option>
+                            <option value="People">People</option>
+                            <option value="Colors">Colors</option>
+                            <option value="Adjectives">Adjectives</option>
+                            <option value="Verbs">Verbs</option>
+                            <option value="Time">Time</option>
+                            <option value="Space">Space</option>
+                            <option value="Objects">Objects</option>
+                            <option value="Phrases">Phrases</option>
+                        </select>
+                    </div>
+                    <div class="edit-field">
+                        <label>English (comma-separated)</label>
+                        <input type="text" class="edit-english" placeholder="e.g. house, home">
+                    </div>
+                    <div class="edit-field">
+                        <label>Español (comma-separated)</label>
+                        <input type="text" class="edit-spanish" placeholder="e.g. casa">
+                    </div>
+                    <div class="edit-field">
+                        <label>עברית (מופרד בפסיק)</label>
+                        <input type="text" class="edit-hebrew" dir="rtl" placeholder="למשל: בית">
+                    </div>
+                    <div class="edit-field">
+                        <label>Context / Note</label>
+                        <input type="text" class="edit-context" placeholder="Optional context">
+                    </div>
                 </div>
                 <div class="detail-row contributor-row">
                     <span class="label">Suggested By:</span>
@@ -69,8 +116,8 @@
                 </div>
             </div>
             <div class="suggestion-actions">
-                <button class="btn approve-btn">Approve & Publish</button>
-                <button class="btn delete-btn">Delete</button>
+                <button type="button" class="btn approve-btn">Approve &amp; Publish</button>
+                <button type="button" class="btn delete-btn">Delete</button>
             </div>
         </div>
     </template>
