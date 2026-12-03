@@ -12,7 +12,8 @@ import {
   escapeHtml,
   formatSource,
   getCleanFirstLetter,
-  getWordOfTheDay
+  getWordOfTheDay,
+  findCulturalSectionForEntry
 } from '../search-utils.js';
 import {
   DIACRITIC_CHARS,
@@ -124,6 +125,7 @@ test('sw.js caches all required local PWA assets', () => {
     './learn-data.js',
     './search-utils.js',
     './dictionary.json',
+    './culture.json',
     './manifest.json',
     './vendor/fuse.min.js',
     './icon.png'
@@ -150,4 +152,26 @@ test('learn-data.js contains 7 oral vowels, 5 nasal vowels, 4 classifiers, and 4
   for (const cls of Object.values(CLASSIFIER_DATA)) {
     assert.equal(cls.forms.length, 5);
   }
+});
+
+test('dictionary.json has no Hebrew bribery mistranslations and has Mythology & Culture', () => {
+  const briberyHits = dictionary.filter(e => (e.hebrew || []).some(h => h.includes('שוחד')));
+  assert.equal(briberyHits.length, 0);
+  const mythEntries = dictionary.filter(e => e.category === 'Mythology & Culture');
+  assert.ok(mythEntries.length >= 200);
+});
+
+test('culture.json is valid and findCulturalSectionForEntry links terms accurately', () => {
+  const culture = JSON.parse(fs.readFileSync(path.join(rootDir, 'culture.json'), 'utf8'));
+  assert.equal(culture.sections.length, 4);
+  assert.ok(Array.isArray(culture.proverbs) && culture.proverbs.length >= 2);
+
+  const siboEntry = dictionary.find(e => e.bribri === 'chöbö̀');
+  assert.equal(findCulturalSectionForEntry(siboEntry, culture.sections)?.id, 'sibo');
+
+  const awaEntry = dictionary.find(e => e.bribri === 'Awá');
+  assert.equal(findCulturalSectionForEntry(awaEntry, culture.sections)?.id, 'awa');
+
+  const cacaoEntry = dictionary.find(e => e.bribri === 'Tsirú');
+  assert.equal(findCulturalSectionForEntry(cacaoEntry, culture.sections)?.id, 'cacao');
 });

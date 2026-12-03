@@ -8,7 +8,8 @@ import {
     escapeHtml,
     formatSource,
     getCleanFirstLetter,
-    getWordOfTheDay
+    getWordOfTheDay,
+    findCulturalSectionForEntry
 } from "./search-utils.js";
 import {
     DIACRITIC_CHARS,
@@ -85,10 +86,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const practiceProgressFill = document.getElementById('practice-progress-fill');
     const flashcardStage = document.getElementById('flashcard-stage');
 
+    const cultureSectionsEl = document.getElementById('culture-sections');
+    const cultureProverbsEl = document.getElementById('culture-proverbs');
+
     const langBtns = document.querySelectorAll('.lang-btn');
 
     let currentLang = getSavedLang();
     let dictionary = [];
+    let cultureData = { sections: [], proverbs: [] };
     let fuse = null;
     let indexInitialized = false;
 
@@ -119,6 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         renderGuideLab();
+        renderCulture();
         if (dictionary.length > 0) {
             renderWordOfTheDay();
             renderFlashcard();
@@ -134,6 +140,16 @@ document.addEventListener('DOMContentLoaded', () => {
     applyUiLang(currentLang);
 
     // Load Data
+    fetch('culture.json')
+        .then(r => (r.ok ? r.json() : { sections: [], proverbs: [] }))
+        .then(data => {
+            cultureData = data;
+            renderCulture();
+        })
+        .catch(() => {
+            // Optional cultural data fallback
+        });
+
     fetch('dictionary.json')
         .then(response => {
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -155,25 +171,78 @@ document.addEventListener('DOMContentLoaded', () => {
     const tabBtns = document.querySelectorAll('.tab-btn');
     const views = document.querySelectorAll('.view');
 
+    function switchView(targetId) {
+        tabBtns.forEach(b => {
+            b.classList.toggle('active', b.getAttribute('data-target') === targetId);
+        });
+        views.forEach(v => {
+            const isTarget = v.id === targetId;
+            v.classList.toggle('active', isTarget);
+            v.classList.toggle('hidden', !isTarget);
+        });
+
+        if (targetId === 'view-index' && !indexInitialized && dictionary.length > 0) {
+            initIndex();
+        }
+    }
+
     tabBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-            tabBtns.forEach(b => b.classList.remove('active'));
-            views.forEach(v => {
-                v.classList.remove('active');
-                v.classList.add('hidden');
-            });
-
-            btn.classList.add('active');
-            const targetId = btn.getAttribute('data-target');
-            const targetView = document.getElementById(targetId);
-            targetView.classList.remove('hidden');
-            targetView.classList.add('active');
-
-            if (targetId === 'view-index' && !indexInitialized && dictionary.length > 0) {
-                initIndex();
-            }
+            switchView(btn.getAttribute('data-target'));
         });
     });
+
+    // --- CULTURE HUB ---
+    function renderCulture() {
+        if (cultureSectionsEl && Array.isArray(cultureData.sections)) {
+            cultureSectionsEl.innerHTML = '';
+            cultureData.sections.forEach(sec => {
+                const card = document.createElement('div');
+                card.className = 'culture-card';
+                card.id = `culture-section-${sec.id}`;
+
+                const title = sec.title?.[currentLang] || sec.title?.en || '';
+                const summary = sec.summary?.[currentLang] || sec.summary?.en || '';
+
+                card.innerHTML = `
+                    <div class="culture-card-title">${escapeHtml(sec.icon || '')} ${escapeHtml(title)}</div>
+                    <div class="culture-card-body">${escapeHtml(summary)}</div>
+                    <div class="culture-terms-row">
+                        <span class="culture-terms-label">${escapeHtml(t(currentLang, 'cultureTermsLabel'))}</span>
+                    </div>
+                `;
+
+                const termsRow = card.querySelector('.culture-terms-row');
+                (sec.terms || []).forEach(term => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'culture-term-btn';
+                    btn.textContent = term;
+                    btn.addEventListener('click', () => {
+                        switchView('view-search');
+                        searchInput.value = term;
+                        performSearch();
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    });
+                    termsRow.appendChild(btn);
+                });
+
+                cultureSectionsEl.appendChild(card);
+            });
+        }
+
+        if (cultureProverbsEl && Array.isArray(cultureData.proverbs)) {
+            cultureProverbsEl.innerHTML = cultureData.proverbs.map(p => `
+                <div class="proverb-card">
+                    <div class="proverb-bribri">${escapeHtml(p.bribri)}</div>
+                    <div class="proverb-trans"><strong>EN:</strong> ${escapeHtml(p.english)}</div>
+                    <div class="proverb-trans"><strong>ES:</strong> ${escapeHtml(p.spanish)}</div>
+                    <div class="proverb-trans hebrew-text"><strong>עב:</strong> ${escapeHtml(p.hebrew)}</div>
+                    <div class="proverb-note">${escapeHtml(p.note?.[currentLang] || p.note?.en || '')}</div>
+                </div>
+            `).join('');
+        }
+    }
 
     // --- DIACRITIC PICKER ---
     if (diacriticPicker) {
@@ -621,6 +690,22 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             ${sourceHtml}
         `;
+
+        const matchedSection = findCulturalSectionForEntry(entry, cultureData.sections);
+        if (matchedSection) {
+            const badgeBtn = document.createElement('button');
+            badgeBtn.type = 'button';
+            badgeBtn.className = 'culture-badge-btn';
+            const secTitle = matchedSection.title?.[currentLang] || matchedSection.title?.en || '';
+            badgeBtn.textContent = `${matchedSection.icon || '🌿'} ${t(currentLang, 'culturalContextBadge')} ${secTitle}`;
+            badgeBtn.addEventListener('click', () => {
+                switchView('view-culture');
+                const targetEl = document.getElementById(`culture-section-${matchedSection.id}`);
+                if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+            card.appendChild(badgeBtn);
+        }
+
         return card;
     }
 

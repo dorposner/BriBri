@@ -98,3 +98,25 @@ export function getWordOfTheDay(dictionary, date = new Date()) {
   }
   return pool[hash % pool.length];
 }
+
+export function findCulturalSectionForEntry(entry, sections) {
+  if (!entry || !Array.isArray(sections) || sections.length === 0) return null;
+  const blob = [
+    entry.bribri || '',
+    entry.context || '',
+    ...(entry.english || []),
+    ...(entry.spanish || [])
+  ]
+    .join(' ')
+    .toLowerCase();
+
+  for (const section of sections) {
+    if (!Array.isArray(section.keywords)) continue;
+    for (const kw of section.keywords) {
+      if (blob.includes(kw.toLowerCase())) {
+        return section;
+      }
+    }
+  }
+  return null;
+}

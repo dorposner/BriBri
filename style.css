@@ -236,7 +236,7 @@ footer { text-align: center; padding: 1.5rem; background-color: var(--background
     #translate-btn, #suggest-submit-btn, .load-more-btn { width: 100%; }
     .translations { grid-template-columns: 1fr; }
     .tabs { flex-wrap: nowrap; }
-    .tab-btn { flex: 1 1 0; padding: 0.75rem 0.1rem; font-size: 0.7rem; letter-spacing: -0.2px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .tab-btn { flex: 1 1 0; padding: 0.7rem 0.05rem; font-size: 0.64rem; letter-spacing: -0.25px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 }
 
 /* Diacritic Picker */
@@ -308,3 +308,24 @@ html[dir="rtl"] .wotd-card { border-left: 1px solid var(--border-color); border-
 .flashcard-actions button { flex: 1; padding: 0.85rem; font-size: 0.95rem; }
 .btn-again { background: var(--secondary-color); }
 .btn-again:hover { background: #734922; }
+
+/* Culture Hub & Bidirectional Links */
+.culture-intro { color: var(--text-secondary); margin-bottom: 1.25rem; }
+.culture-subhead { color: var(--secondary-color); margin: 1.75rem 0 0.75rem; }
+.culture-grid { display: grid; gap: 1rem; }
+.culture-card { background: var(--background-color); border: 1px solid var(--border-color); border-left: 5px solid var(--primary-color); border-radius: var(--radius-md); padding: 1.25rem; }
+html[dir="rtl"] .culture-card { border-left: 1px solid var(--border-color); border-right: 5px solid var(--primary-color); }
+.culture-card-title { font-size: 1.15rem; font-weight: 700; color: var(--primary-color); margin-bottom: 0.5rem; }
+.culture-card-body { font-size: 0.95rem; color: var(--text-primary); margin-bottom: 0.85rem; }
+.culture-terms-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.culture-terms-label { font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
+.culture-term-btn { padding: 0.25rem 0.65rem; font-size: 0.82rem; font-weight: 600; background: var(--surface-color); color: var(--primary-color); border: 1px solid var(--primary-color); border-radius: 999px; width: auto; }
+.culture-term-btn:hover { background: var(--primary-color); color: white; }
+
+.proverb-card { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.1rem; }
+.proverb-bribri { font-size: 1.2rem; font-weight: 700; color: var(--primary-color); margin-bottom: 0.4rem; direction: ltr; unicode-bidi: isolate; }
+.proverb-trans { font-size: 0.9rem; color: var(--text-primary); margin-bottom: 0.25rem; }
+.proverb-note { font-size: 0.82rem; color: var(--text-secondary); font-style: italic; margin-top: 0.4rem; }
+
+.culture-badge-btn { display: inline-block; margin-top: 0.75rem; padding: 0.3rem 0.75rem; font-size: 0.8rem; font-weight: 600; background: rgba(45, 90, 39, 0.1); color: var(--primary-color); border: 1px solid rgba(45, 90, 39, 0.3); border-radius: 999px; width: auto; }
+.culture-badge-btn:hover { background: var(--primary-color); color: white; }

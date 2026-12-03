@@ -1,0 +1,92 @@
+{
+  "sections": [
+    {
+      "id": "sibo",
+      "icon": "🌌",
+      "title": {
+        "en": "Sibö & Creation Cosmology",
+        "es": "Sibö y la Cosmología de la Creación",
+        "he": "Sibö והקוסמולוגיה של הבריאה"
+      },
+      "summary": {
+        "en": "In Bribri cosmology, Sibö is the supreme creator who shaped the earth, rivers, and humanity from sacred corn seeds (ditsö̀). The traditional conical house (Ù sulë́) is a living architectural model of the cosmos, with its central pole connecting the underworld, the earth, and Sibö's sky.",
+        "es": "En la cosmología bribri, Sibö es el creador supremo que formó la tierra, los ríos y la humanidad a partir de semillas sagradas de maíz (ditsö̀). La casa cónica tradicional (Ù sulë́) representa el universo entero, uniendo el inframundo, la tierra y el cielo de Sibö.",
+        "he": "בקוסמולוגיה של הבריברי, Sibö הוא האל הבורא שעיצב את הארץ, הנהרות והאנושות מזרעי תירס מקודשים (ditsö̀). הבית הקוני המסורתי (Ù sulë́) משמש מודל ארכיטקטוני חי של היקום כולו, המחבר בין העולם התחתון, הארץ והשמיים."
+      },
+      "keywords": ["sibö", "sibö̀", "chöbö̀", "ditsö", "ù", "sulë", "creator", "mythological"],
+      "terms": ["Sibö̀", "chöbö̀", "Ù"]
+    },
+    {
+      "id": "awa",
+      "icon": "🪨",
+      "title": {
+        "en": "Awá & Sacred Healing Stones",
+        "es": "Awá y las Piedras Sagradas",
+        "he": "ה-Awá ואבני הריפוי המקודשות"
+      },
+      "summary": {
+        "en": "The Awá is the traditional spiritual healer and guardian of medicinal knowledge in Talamanca. Using sacred healing stones (sĩõ' / dikúswa), ritual chants (ku̱lè̱), and rainforest plants, the Awá restores harmony between the physical body, nature, and the spirit world.",
+        "es": "El Awá es el médico tradicional y guía espiritual en Talamanca. Mediante piedras curativas sagradas (sĩõ' / dikúswa), cantos rituales (ku̱lè̱) y plantas del bosque, el Awá restablece el equilibrio entre el cuerpo, la naturaleza y el mundo espiritual.",
+        "he": "ה-Awá הוא המרפא הרוחני ושומר הידע הרפואי המסורתי בטלמנקה. באמצעות אבני ריפוי מקודשות (sĩõ' / dikúswa), מזמורים פולחניים (ku̱lè̱) וצמחי יער הגשם, ה-Awá משיב את האיזון בין הגוף, הטבע ועולם הרוח."
+      },
+      "keywords": ["awá", "sĩõ", "dikúswa", "shaman", "healer", "healing stone", "suquia"],
+      "terms": ["Awá", "dikúswa", "awápa ku̱lè̱"]
+    },
+    {
+      "id": "usekol",
+      "icon": "🌿",
+      "title": {
+        "en": "Uséköl & Matrilineal Clans",
+        "es": "Uséköl y los Clanes Matrilineales",
+        "he": "ה-Uséköl ומערכת השבטים המטריליניאלית"
+      },
+      "summary": {
+        "en": "Bribri society is organized into matrilineal clans (wak), where lineage, land stewardship, and social belonging pass through the mother. Historically, the Uséköl served as the highest spiritual authority and mediator of sacred law, chosen from specific clans.",
+        "es": "La sociedad bribri se organiza en clanes matrilineales (wak), donde el linaje y el vínculo con la tierra se transmiten por vía materna. Históricamente, el Uséköl ejercía la máxima autoridad espiritual y ceremonial, elegido de clanes específicos.",
+        "he": "חברת הבריברי מאורגנת בשבטים מטריליניאליים (wak), שבהם השושלת, הזיקה לאדמה והשיוך השבטי עוברים דרך האם. היסטורית, ה-Uséköl שימש הסמכות הרוחנית העליונה ונבחר מתוך שבטים מסוימים בלבד."
+      },
+      "keywords": ["uséköl", "usèköl", "usécar", "clan", "wak", "tùbölwak", "aláùwak"],
+      "terms": ["usèkölpa ku̱lè̱", "biyö̀yë’", "brìbrikata"]
+    },
+    {
+      "id": "cacao",
+      "icon": "🍫",
+      "title": {
+        "en": "Sacred Cacao & Talamanca Ecology",
+        "es": "Cacao Sagrado y Ecología de Talamanca",
+        "he": "הקקאו המקודש ואקולוגיית טלמנקה"
+      },
+      "summary": {
+        "en": "Cacao (tsirù) holds deep spiritual significance in Bribri culture—associated with Sibö and used in purification, birth, and community ceremonies. In the Talamanca mountains, traditional polyculture agroforestry sustains biodiversity while preserving indigenous autonomy and language.",
+        "es": "El cacao (tsirù) posee un profundo valor espiritual: se asocia con Sibö y se emplea en ceremonias de purificación, nacimiento y comunidad. En las montañas de Talamanca, la agroforestería tradicional protege la biodiversidad y la autonomía cultural.",
+        "he": "לקקאו (tsirù) מעמד רוחני עמוק בתרבות הבריברי — הוא מקושר ל-Sibö ומשמש בטקסי טיהור, לידה וקהילה. בהרי טלמנקה, חקלאות היער המסורתית שומרת על המגוון הביולוגי לצד האוטונומיה התרבותית והלשונית."
+      },
+      "keywords": ["tsirù", "tsirú", "cacao", "chocolate", "talamanca", "lari", "urén"],
+      "terms": ["Tsirú", "alàri", "brìbrikata"]
+    }
+  ],
+  "proverbs": [
+    {
+      "bribri": "Awá sĩõ' tã'.",
+      "english": "The healer has sacred healing stones.",
+      "spanish": "El médico tradicional tiene piedras curativas.",
+      "hebrew": "למרפא המסורתי יש אבני ריפוי מקודשות.",
+      "note": {
+        "en": "Reflects the spiritual authority of the Awá in Talamanca medicine.",
+        "es": "Refleja la autoridad espiritual del Awá en la medicina de Talamanca.",
+        "he": "משקף את הסמכות הרוחנית של ה-Awá ברפואה המסורתית בטלמנקה."
+      }
+    },
+    {
+      "bribri": "Bua' ye'?",
+      "english": "How are you? (lit. Are you well?)",
+      "spanish": "¿Cómo estás? (lit. ¿Estás bien?)",
+      "hebrew": "מה שלומך? (מילולית: האם טוב לך?)",
+      "note": {
+        "en": "Everyday Talamanca greeting; notice the glottal stop in Bua'.",
+        "es": "Saludo cotidiano en Talamanca; nótese el salto glotal en Bua'.",
+        "he": "ברכת שלום יומיומית בטלמנקה; שימו לב לעיצור הסדקי ב-Bua'."
+      }
+    }
+  ]
+}
