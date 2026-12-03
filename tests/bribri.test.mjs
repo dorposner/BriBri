@@ -175,3 +175,9 @@ test('culture.json is valid and findCulturalSectionForEntry links terms accurate
   const cacaoEntry = dictionary.find(e => e.bribri === 'Tsirú');
   assert.equal(findCulturalSectionForEntry(cacaoEntry, culture.sections)?.id, 'cacao');
 });
+
+test('app.js integrates Web3Forms notification with admin dashboard link', () => {
+  const appCode = fs.readFileSync(path.join(rootDir, 'app.js'), 'utf8');
+  assert.ok(appCode.includes('https://api.web3forms.com/submit'));
+  assert.ok(appCode.includes('https://bribri.kesher.me/admin.html'));
+});

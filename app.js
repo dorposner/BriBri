@@ -39,6 +39,32 @@ const firebaseApp = initializeApp(firebaseConfig);
 const db = getFirestore(firebaseApp);
 
 const PAGE_SIZE = 50;
+const WEB3FORMS_ACCESS_KEY = 'c743086e-2725-4c35-84db-a19a16efdaf7';
+
+async function notifyNewSuggestion({ bribriWord, translation, context, contributorName }) {
+    try {
+        await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+                access_key: WEB3FORMS_ACCESS_KEY,
+                subject: `New Bribri Word Suggestion: ${bribriWord}`,
+                from_name: 'Bribri Translator',
+                bribri_word: bribriWord,
+                translation,
+                context: context || '—',
+                contributor: contributorName || 'Anonymous',
+                admin_dashboard: 'https://bribri.kesher.me/admin.html',
+                message: `New word suggestion received:\n\nBribri: ${bribriWord}\nTranslation: ${translation}\nContext: ${context || '—'}\nSuggested by: ${contributorName || 'Anonymous'}\n\nReview & Approve here:\nhttps://bribri.kesher.me/admin.html`
+            })
+        });
+    } catch (err) {
+        console.warn('Email notification skipped/failed:', err);
+    }
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     // 1. PWA Service Worker Registration
@@ -795,6 +821,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     contributor_name: contributorName,
                     timestamp: serverTimestamp()
                 });
+
+                notifyNewSuggestion({ bribriWord, translation, context, contributorName });
 
                 suggestForm.reset();
                 suggestSuccess.classList.remove('hidden');
