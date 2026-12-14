@@ -329,3 +329,29 @@ html[dir="rtl"] .culture-card { border-left: 1px solid var(--border-color); bord
 
 .culture-badge-btn { display: inline-block; margin-top: 0.75rem; padding: 0.3rem 0.75rem; font-size: 0.8rem; font-weight: 600; background: rgba(45, 90, 39, 0.1); color: var(--primary-color); border: 1px solid rgba(45, 90, 39, 0.3); border-radius: 999px; width: auto; }
 .culture-badge-btn:hover { background: var(--primary-color); color: white; }
+
+/* Static SEO & Learn Pages */
+.seo-page-container { max-width: 900px; padding-bottom: 0; }
+.seo-brand-link { display: inline-block; }
+.seo-main { padding: 1.75rem; }
+.seo-cta-banner { background: rgba(45, 90, 39, 0.08); border: 1px solid rgba(45, 90, 39, 0.25); border-radius: var(--radius-md); padding: 1rem 1.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1.5rem; }
+.seo-cta-banner.bottom-cta { justify-content: center; margin-top: 2rem; margin-bottom: 0; }
+.seo-cta-btn { display: inline-block; background: var(--primary-color); color: white; text-decoration: none; font-weight: 700; padding: 0.65rem 1.15rem; border-radius: var(--radius-md); }
+.seo-cta-btn:hover { background: var(--primary-light); }
+.seo-subnav { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.5rem; }
+.seo-nav-link { text-decoration: none; font-size: 0.85rem; font-weight: 600; padding: 0.4rem 0.75rem; border-radius: 999px; background: var(--background-color); color: var(--text-primary); border: 1px solid var(--border-color); }
+.seo-nav-link:hover, .seo-nav-link.active { background: var(--primary-color); color: white; border-color: var(--primary-color); }
+.seo-section { margin-bottom: 2rem; }
+.seo-section h2 { color: var(--primary-color); margin-bottom: 0.75rem; font-size: 1.35rem; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md); }
+.vocab-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; background: var(--surface-color); }
+.vocab-table th, .vocab-table td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border-color); text-align: left; vertical-align: top; }
+.vocab-table th { background: var(--background-color); color: var(--primary-color); font-weight: 700; }
+.bribri-cell { color: var(--primary-color); white-space: nowrap; }
+.ctx-cell { color: var(--text-secondary); font-size: 0.84rem; }
+.faq-list { display: grid; gap: 0.75rem; }
+.faq-item { background: var(--background-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.85rem 1rem; }
+.faq-item p { margin-top: 0.45rem; color: var(--text-secondary); }
+.footer-seo-links { margin-top: 0.75rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 0.85rem; font-size: 0.82rem; }
+.footer-seo-links a { color: var(--primary-color); text-decoration: none; font-weight: 600; }
+.footer-seo-links a:hover { text-decoration: underline; }

@@ -181,3 +181,25 @@ test('app.js integrates Web3Forms notification with admin dashboard link', () =>
   assert.ok(appCode.includes('https://api.web3forms.com/submit'));
   assert.ok(appCode.includes('https://bribri.kesher.me/admin.html'));
 });
+
+test('static SEO /learn/* and /culture/ pages exist with canonical, JSON-LD, and tables', () => {
+  const routes = [
+    'learn/greetings/index.html',
+    'learn/numbers/index.html',
+    'learn/animals/index.html',
+    'learn/nature/index.html',
+    'learn/pronunciation-tones/index.html',
+    'culture/index.html'
+  ];
+  const sitemap = fs.readFileSync(path.join(rootDir, 'sitemap.xml'), 'utf8');
+
+  for (const rel of routes) {
+    const html = fs.readFileSync(path.join(rootDir, rel), 'utf8');
+    assert.ok(html.includes('<link rel="canonical" href="https://bribri.kesher.me/'), `Missing canonical in ${rel}`);
+    assert.ok(html.includes('application/ld+json'), `Missing JSON-LD in ${rel}`);
+    assert.ok(html.includes('<table class="vocab-table">'), `Missing static vocab table in ${rel}`);
+    assert.ok(html.includes('https://bribri.kesher.me/'), `Missing CTA link in ${rel}`);
+    const urlPath = rel.replace(/index\.html$/, '');
+    assert.ok(sitemap.includes(`https://bribri.kesher.me/${urlPath}`), `Missing ${urlPath} in sitemap.xml`);
+  }
+});
