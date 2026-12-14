@@ -203,3 +203,11 @@ test('static SEO /learn/* and /culture/ pages exist with canonical, JSON-LD, and
     assert.ok(sitemap.includes(`https://bribri.kesher.me/${urlPath}`), `Missing ${urlPath} in sitemap.xml`);
   }
 });
+
+test('custom 404.html exists with root-relative assets and noindex', () => {
+  const html = fs.readFileSync(path.join(rootDir, '404.html'), 'utf8');
+  assert.ok(html.includes('href="/style.css"'));
+  assert.ok(html.includes('src="/icon.png"'));
+  assert.ok(html.includes('noindex, follow'));
+  assert.ok(html.includes('href="/"'));
+});
