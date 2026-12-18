@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bribri-app-v10';
+const CACHE_NAME = 'bribri-app-v11';
 const urlsToCache = [
   './',
   './index.html',
